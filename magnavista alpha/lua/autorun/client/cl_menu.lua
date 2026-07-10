@@ -1,0 +1,15 @@
+hook.Add("PopulateToolMenu", "MV_CreateMenu", function()
+	spawnmenu.AddToolMenuOption("Options", "MagnaVista", "MV_Config", "MagnaVista Config", nil, nil, function(panel)
+		panel:ClearControls()
+		
+		panel:CheckBox("Enable HUD", "MV_Enabled")
+		panel:CheckBox("Enable Vitals", "MV_Health")
+		panel:CheckBox("Enable Ammo", "MV_Ammo")
+		panel:CheckBox("Enable Boot Screen", "MV_ShowBoot")
+		panel:CheckBox("Enable Weapon Menu", "MV_Weapon")
+
+		panel:Help("MagnaVista Video Cassette Recorder")
+		panel:Help("Created by delta_bionic and shortnamesalex")
+		panel:Help("Copyright ® MagnaVista Corporation MMXXVI")
+	end)
+end)

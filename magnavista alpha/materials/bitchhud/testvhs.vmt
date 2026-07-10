@@ -1,0 +1,18 @@
+screenspace_general 
+{
+	$pixshader "bitch2_ps30"
+	$texture1 "bitchhud/noise"
+	$vertexshader 	"arc9_pp_vs30"
+	$basetexture "_rt_FullFrameFB"
+	$ignorez 1
+	$vertextransform 1
+	$model 1
+	
+	"<dx90"
+	{
+		$no_draw 1
+	}
+	
+	$c0_x 100
+	$c0_y 1
+}
