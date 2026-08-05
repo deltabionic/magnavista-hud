@@ -4,6 +4,12 @@ if not ConVarExists("MV_Ammo") then
     CreateClientConVar("MV_Ammo", "1", true, false)
 end
 
+local RESERVE_ONLY_CLASSES = {
+    ["weapon_frag"] = true,
+    ["weapon_slam"] = true,
+    ["weapon_rpg"] = true 
+}
+
 local function GetAmmoDisplayData(ply)
     local data = {
         hasAmmo = false,
@@ -42,7 +48,7 @@ local function GetAmmoDisplayData(ply)
     return data
 end
 
-hook.Add("HUDPaint_VHS", "MV_DrawAmmoHUD", function()
+local function DrawAmmo()
     local ply = LocalPlayer()
     if not IsValid(ply) then return end
 
@@ -57,6 +63,15 @@ hook.Add("HUDPaint_VHS", "MV_DrawAmmoHUD", function()
 
     if data.hasAmmo then
         local ammoMainStr = string.format("%d‧%d⏽", data.clip, data.reserve)
+		
+		local wep = ply:GetActiveWeapon()
+		local class = string.lower(wep:GetClass())
+		
+		-- if RESERVE_ONLY_CLASSES[class] then
+		if wep:GetMaxClip1() <= 0 then
+		-- if data.clip == 0 then
+            ammoMainStr = string.format("%d⏽", data.reserve)
+        end
         
         draw.SimpleText(ammoMainStr, "MV_Default", x + 2, y + 2, color_black, TEXT_ALIGN_RIGHT, TEXT_ALIGN_BOTTOM)
         draw.SimpleText(ammoMainStr, "MV_Default", x, y, color_white, TEXT_ALIGN_RIGHT, TEXT_ALIGN_BOTTOM)
@@ -72,6 +87,20 @@ hook.Add("HUDPaint_VHS", "MV_DrawAmmoHUD", function()
         draw.SimpleText(data.timeString, "MV_Default", x + 2, y + 2, color_black, TEXT_ALIGN_RIGHT, TEXT_ALIGN_BOTTOM)
         draw.SimpleText(data.timeString, "MV_Default", x, y, color_white, TEXT_ALIGN_RIGHT, TEXT_ALIGN_BOTTOM)
     end
+end
+
+local function RenderAmmo(isVHSCall)
+    if GetConVar("vhs_filter") and GetConVar("vhs_filter"):GetBool() == isVHSCall then
+        DrawAmmo()
+    end
+end
+
+hook.Add("HUDPaint", "MV_Ammo", function()
+    RenderAmmo(false)
+end)
+
+hook.Add("HUDPaint_VHS", "MV_Ammo", function()
+    RenderAmmo(true)
 end)
 
 hook.Add("HUDShouldDraw", "MV_HideDefaultAmmo", function(name)

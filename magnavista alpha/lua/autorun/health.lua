@@ -25,7 +25,7 @@ local function GetVitalsData(ply)
     }
 end
 
-hook.Add("HUDPaint_VHS", "MV_DrawVitals", function()
+local function DrawVitals()
     local ply = LocalPlayer()
     if not IsValid(ply) or not ply:Alive() then return end
     
@@ -45,7 +45,20 @@ hook.Add("HUDPaint_VHS", "MV_DrawVitals", function()
         draw.SimpleText(data.ar .. "◆", "MV_Default", x + 2, y - 58, color_black)
         draw.SimpleText(data.ar .. "◆", "MV_Default", x, y - 60, color_white)
     end
-    
+end
+
+local function RenderVitals(isVHSCall)
+    if GetConVar("vhs_filter") and GetConVar("vhs_filter"):GetBool() == isVHSCall then
+        DrawVitals()
+    end
+end
+
+hook.Add("HUDPaint", "MV_DrawVitals", function()
+    RenderVitals(false)
+end)
+
+hook.Add("HUDPaint_VHS", "MV_DrawVitals", function()
+    RenderVitals(true)
 end)
 
 hook.Add("HUDShouldDraw", "MV_HideDefaultVitals", function(name)

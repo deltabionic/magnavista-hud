@@ -40,6 +40,9 @@ end)
 local function PlayMenuSound(soundPath)
     local ply = LocalPlayer()
     if not IsValid(ply) or not ply:Alive() then return end
+	if not GetConVar("MV_Enabled") or not GetConVar("MV_Enabled"):GetBool() then return end
+    if not GetConVar("MV_Weapon") or not GetConVar("MV_Weapon"):GetBool() then return end
+    if not GetConVar("cl_drawhud"):GetBool() then return end
 
     ply:EmitSound(soundPath, 75, 100, 0.9, CHAN_ITEM)
 end
@@ -237,7 +240,7 @@ end)
 local function DrawMVWeaponMenu()
     if gui.IsGameUIVisible() or vgui.CursorVisible() then return end
     if not GetConVar("MV_Enabled") or not GetConVar("MV_Enabled"):GetBool() then return end
-	if not GetConVar("MV_Weapon") or not GetConVar("MV_Weapon"):GetBool() then return end
+    if not GetConVar("MV_Weapon") or not GetConVar("MV_Weapon"):GetBool() then return end
     if not GetConVar("cl_drawhud"):GetBool() then return end
 	
     local open = (selectorOpenUntil > RealTime())
@@ -250,7 +253,6 @@ local function DrawMVWeaponMenu()
     EnsureFreshList()
     if #weaponList == 0 then return end
 
-    local fontName = "MV_LargeBold"
     local lineSpacing = 47 
 
     local leftColX = ScrW() * 0.25  
@@ -264,11 +266,14 @@ local function DrawMVWeaponMenu()
         local channelY = startY + ((channelNum - 1) * lineSpacing)
         local isChannelSelected = (channelNum == activeSlotIndex)
 
-        local channelText = string.format("CHANNEL%d", channelNum)
+        local channelText = string.format("CHANNEL‧%d", channelNum)
         local textColor = isChannelSelected and Color(255, 255, 255, 255 * menuAlpha) or Color(50, 0, 229, 255 * menuAlpha)
 
-        draw.SimpleText(channelText, fontName, leftColX + 2, channelY + 2, Color(0, 0, 0, 255 * menuAlpha), TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
-        draw.SimpleText(channelText, fontName, leftColX, channelY, textColor, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
+        draw.SimpleText(channelText, "MV_LargeBold", leftColX + 2, channelY + 2, Color(0, 0, 0, 255 * menuAlpha), TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
+        draw.SimpleText(channelText, "MV_LargeBold", leftColX, channelY, textColor, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
+		if isChannelSelected then
+			draw.SimpleText(channelText, "MV_Large", leftColX, channelY, Color(0, 0, 0, 255 * menuAlpha), TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
+		end
     end
 
     local weaponsInActiveChannel = slotTable[activeSlotIndex] or {}
@@ -280,7 +285,11 @@ local function DrawMVWeaponMenu()
         local isWeaponSelected = (currentSelectedEntry and currentSelectedEntry.wep == wep)
         local textColor = isWeaponSelected and Color(255, 255, 255, 255 * menuAlpha) or Color(50, 0, 229, 255 * menuAlpha)
 
-        local name = string.upper(wep:GetPrintName() or wep:GetClass() or "UNKNOWN")
+        local rawName = wep:GetPrintName() or wep:GetClass() or "UNKNOWN"
+        
+        local localizedName = language.GetPhrase(rawName)
+        
+        local name = string.upper(localizedName)
         if #name > 26 then name = string.sub(name, 1, 23) .. "..." end
 
         local ammoString = ""
@@ -288,22 +297,37 @@ local function DrawMVWeaponMenu()
 
         if RESERVE_ONLY_CLASSES[class] then
             local spare = LocalPlayer():GetAmmoCount(wep:GetPrimaryAmmoType())
-            ammoString = string.format(" [%d]", spare)
+            ammoString = string.format("[%d]", spare)
         elseif wep:Clip1() != -1 and wep:GetPrimaryAmmoType() != -1 then
             local clip = wep:Clip1()
             local spare = LocalPlayer():GetAmmoCount(wep:GetPrimaryAmmoType())
-            ammoString = string.format(" [%d/%d]", clip, spare)
+            ammoString = string.format("[%d/%d]", clip, spare)
         end
 
         local totalDisplayString = name .. ammoString
-		totalDisplayString = string.gsub(totalDisplayString, " ", "")
+        totalDisplayString = string.gsub(totalDisplayString, " ", "‧")
 
-        draw.SimpleText(totalDisplayString, fontName, rightColX + 2, weaponY + 2, Color(0, 0, 0, 255 * menuAlpha), TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
-        draw.SimpleText(totalDisplayString, fontName, rightColX, weaponY, textColor, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
+        draw.SimpleText(totalDisplayString, "MV_LargeBold", rightColX + 2, weaponY + 2, Color(0, 0, 0, 255 * menuAlpha), TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
+        draw.SimpleText(totalDisplayString, "MV_LargeBold", rightColX, weaponY, textColor, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
+		if isWeaponSelected then
+		draw.SimpleText(totalDisplayString, "MV_Large", rightColX, weaponY, Color(0, 0, 0, 255 * menuAlpha), TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
+		end
     end
 end
 
-hook.Add("HUDPaint_VHS", "MV_DrawWeaponMenu", DrawMVWeaponMenu)
+local function RenderWep(isVHSCall)
+    if GetConVar("vhs_filter") and GetConVar("vhs_filter"):GetBool() == isVHSCall then
+        DrawMVWeaponMenu()
+    end
+end
+
+hook.Add("HUDPaint", "MV_Weapon", function()
+    RenderWep(false)
+end)
+
+hook.Add("HUDPaint_VHS", "MV_Weapon", function()
+    RenderWep(true)
+end)
 
 hook.Add("HUDShouldDraw", "MV_HideDefaultWeaponMenuOverride", function(name)
     if name == "CHudWeaponSelection" then
@@ -312,3 +336,5 @@ hook.Add("HUDShouldDraw", "MV_HideDefaultWeaponMenuOverride", function(name)
         end
     end
 end)
+
+-- hook.Add("DrawOverlay", "MV_Weapon", DrawMVWeaponMenu)

@@ -14,7 +14,7 @@ end
 MV.ZoomAlpha = 0
 local wasZooming = false
 
-hook.Add("HUDPaint_VHS", "ILLUM_DrawCustomZoom", function()
+local function DrawZoom()
 	if not GetConVar("MV_Enabled") or not GetConVar("MV_Zoom"):GetBool() or not GetConVar("cl_drawhud"):GetBool() then return end
 	local ply = LocalPlayer()
 	local wep = ply:GetActiveWeapon()
@@ -47,4 +47,19 @@ hook.Add("HUDPaint_VHS", "ILLUM_DrawCustomZoom", function()
 	surface.SetDrawColor(255, 255, 255, MV.ZoomAlpha * 0.4) 
 	surface.DrawTexturedRect(ScrW()/2 - zW/2, ScrH()/2 - zH/2, zW, zH)
 	end
+end
+
+local function RenderZoom(isVHSCall)
+	if not GetConVar("MV_Enabled") or not GetConVar("MV_Enabled"):GetBool() then return end
+    if GetConVar("vhs_filter") and GetConVar("vhs_filter"):GetBool() == isVHSCall then
+        DrawZoom()
+    end
+end
+
+hook.Add("HUDPaint", "MV_Zoom", function()
+    RenderZoom(false)
+end)
+
+hook.Add("HUDPaint_VHS", "MV_Zoom", function()
+    RenderZoom(true)
 end)

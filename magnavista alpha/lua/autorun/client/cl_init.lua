@@ -1,8 +1,5 @@
 resource.AddFile("resource/fonts/HomeVideo-Regular.ttf")
 resource.AddFile("resource/fonts/HomeVideo-Bold.ttf")
-
--- function MV:UpdateFonts()
-    -- local scale = self.Scale or 1.0
 	
 local hiddenHUD = {
     ["CHudHealth"] = true,
